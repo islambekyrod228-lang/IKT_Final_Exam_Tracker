@@ -97,8 +97,8 @@
   // alter table public.progress enable row level security;
   // create policy "Users manage own progress" on public.progress
   // for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
-  const SUPABASE_URL = "https://osqrtywepmnczypymjlj.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_t1pRL-MhwmIIyX4QEyi5AQ_2ffsrXbm";
+  const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
+  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
   const cloudReady = SUPABASE_URL.includes(".supabase.co") && !SUPABASE_URL.includes("YOUR_PROJECT") && SUPABASE_ANON_KEY.length > 30;
   const sb = cloudReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
