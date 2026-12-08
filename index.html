@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10152b" />
+  <title>ИКТ • На пути к пятёрке</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+    :root{--bg:#0b1020;--panel:#121a30;--panel2:#18223d;--line:#263454;--text:#f4f6ff;--muted:#9aa8c7;--purple:#a78bfa;--cyan:#67e8f9;--green:#6ee7b7;--yellow:#fcd34d;--red:#fb7185}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#24204b 0,transparent 38%),radial-gradient(ellipse at 90% 10%,#12384a 0,transparent 32%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;min-height:100vh}
+    button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.wrap{max-width:1180px;margin:auto;padding:26px 22px 60px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:30px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,var(--purple),#5eead4);display:grid;place-items:center;color:#10152b;font-weight:900;font-size:22px;box-shadow:0 8px 28px #8b5cf655}.brand strong{font-family:"Space Grotesk";font-size:18px;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.top-actions{display:flex;gap:9px;align-items:center}.pill{border:1px solid var(--line);background:#151e35;color:var(--muted);padding:9px 13px;border-radius:99px;font-size:12px}
+    .btn{padding:11px 16px;border-radius:12px;background:linear-gradient(135deg,#a78bfa,#67e8f9);color:#10152b;font-weight:800;font-size:13px;box-shadow:0 8px 25px #8b5cf633}.btn.ghost{background:#1a2540;color:var(--text);border:1px solid var(--line);box-shadow:none}.btn.small{padding:8px 11px;font-size:12px}
+    .hero{display:grid;grid-template-columns:1.35fr .65fr;gap:18px;margin-bottom:18px}.hero-main,.hero-side,.card{background:linear-gradient(145deg,#151e36ed,#11192ded);border:1px solid var(--line);border-radius:23px;box-shadow:0 16px 50px #03071255}.hero-main{padding:30px;position:relative;overflow:hidden}.hero-main:after{content:"</>";position:absolute;right:20px;bottom:-35px;font:900 150px "Space Grotesk";color:#a78bfa0d;pointer-events:none}
+    .eyebrow{color:var(--cyan);font-size:11px;letter-spacing:1.7px;text-transform:uppercase;font-weight:800}.hero h1{font:700 clamp(28px,4vw,44px)/1.12 "Space Grotesk";margin:12px 0 12px;max-width:650px}.hero h1 span{background:linear-gradient(90deg,var(--purple),var(--cyan));-webkit-background-clip:text;color:transparent}.hero p{color:var(--muted);max-width:590px;line-height:1.65;font-size:14px;margin:0 0 22px}.hero-buttons{display:flex;gap:10px;flex-wrap:wrap}.hero-side{padding:24px;display:flex;flex-direction:column;justify-content:space-between}.side-label{color:var(--muted);font-size:12px}.big-number{font:700 58px "Space Grotesk";letter-spacing:-4px;margin:8px 0 0}.big-number span{font-size:20px;color:var(--muted);letter-spacing:0}.progress-track{height:9px;border-radius:99px;background:#273452;overflow:hidden;margin:13px 0 8px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--cyan));border-radius:99px;transition:width .4s}.progress-note{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat{padding:17px 18px;background:#121b31;border:1px solid var(--line);border-radius:17px}.stat .icon{font-size:18px}.stat b{display:block;font:700 25px "Space Grotesk";margin:7px 0 2px}.stat small{color:var(--muted);font-size:11px}
+    .layout{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.card{padding:22px}.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.card h2{font:700 18px "Space Grotesk";margin:0}.sub{font-size:11px;color:var(--muted);margin-top:5px}.topic-list{display:grid;gap:10px}.topic{display:flex;align-items:center;gap:12px;padding:13px;background:#18233d;border:1px solid #263657;border-radius:15px}.check{width:23px;height:23px;flex:0 0 23px;border:1.5px solid #526487;border-radius:8px;background:transparent;color:#0b1020;font-weight:900}.topic.done .check{background:var(--green);border-color:var(--green)}.topic.done .topic-title{text-decoration:line-through;color:#8492af}.topic-info{flex:1;min-width:0}.topic-title{font-weight:700;font-size:13px}.topic-meta{font-size:10px;color:var(--muted);margin-top:4px}.tag{font-size:10px;padding:5px 8px;border-radius:99px;background:#302b54;color:#c4b5fd;white-space:nowrap}.tag.easy{background:#123b3a;color:#6ee7b7}.tag.medium{background:#3c3420;color:#fcd34d}
+    .task-form{display:flex;gap:8px;margin-top:15px}.field{background:#0e1629;border:1px solid #2a395b;border-radius:11px;color:var(--text);padding:11px 12px;outline:none;min-width:0}.field:focus{border-color:var(--purple)}.task-form input{flex:1;width:100%}
+    .right-col{display:grid;gap:18px;align-content:start}.timer{background:linear-gradient(145deg,#25204b,#15283b);border:1px solid #45406c;border-radius:20px;padding:20px;text-align:center}.timer .clock{font:700 48px "Space Grotesk";letter-spacing:-2px;margin:10px 0}.timer p{font-size:11px;color:#c2c9df;margin:0 0 14px}.timer-actions{display:flex;justify-content:center;gap:8px}.tip{padding:17px;border-radius:16px;background:#102d36;border:1px solid #1d5960;color:#c9f7f4;font-size:12px;line-height:1.6}.tip b{color:var(--cyan);display:block;margin-bottom:5px}.schedule{display:grid;gap:9px}.day{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #263454}.day:last-child{border:0}.day-num{width:35px;height:35px;display:grid;place-items:center;border-radius:11px;background:#242b4b;color:#c4b5fd;font-weight:800;font-size:12px}.day strong{font-size:12px}.day small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+    .notes{width:100%;min-height:105px;resize:vertical;line-height:1.5}.footer{color:#7583a4;text-align:center;font-size:10px;margin-top:26px}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;background:#e6fff7;color:#10352e;padding:11px 16px;border-radius:12px;font-size:12px;font-weight:800;transition:.25s;pointer-events:none;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}.modal{position:fixed;inset:0;background:#050916cc;display:none;place-items:center;padding:20px;z-index:10}.modal.open{display:grid}.modal-box{width:min(480px,100%);background:#151e36;border:1px solid var(--line);border-radius:20px;padding:24px}.modal-box h3{margin:0 0 7px;font:700 20px "Space Grotesk"}.modal-box p{color:var(--muted);font-size:12px;line-height:1.5}.modal-box input{width:100%;margin:7px 0}.modal-actions{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+    @media(max-width:800px){.hero,.layout{grid-template-columns:1fr}.hero-side{min-height:170px}.stats{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start}.top-actions{flex-wrap:wrap;justify-content:flex-end}.wrap{padding:18px 14px 40px}.hero-main{padding:23px}.card{padding:18px}}
+    @media(max-width:420px){.brand strong{font-size:14px}.pill{display:none}.stats{gap:8px}.stat{padding:13px}.topic{gap:8px}.tag{display:none}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">ИК</div><div><strong>ICT • LEVEL UP</strong><small>Твой личный центр подготовки</small></div></div>
+    <div class="top-actions"><span class="pill" id="syncStatus">● Локальный режим</span><button class="btn ghost small" id="authBtn">Войти / Sync</button></div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-main">
+      <div class="eyebrow">Твоя цель — уверенная пятёрка</div>
+      <h1>Прокачай знания.<br><span>Забери свою 5.</span></h1>
+      <p>Умный трекер подготовки к итоговой аттестации по ИКТ: отмечай темы, следи за прогрессом, занимайся короткими спринтами и фиксируй свои победы.</p>
+      <div class="hero-buttons"><button class="btn" onclick="document.getElementById('topics').scrollIntoView({behavior:'smooth'})">Продолжить подготовку ↗</button><button class="btn ghost" id="resetBtn">Сбросить прогресс</button></div>
+    </div>
+    <div class="hero-side">
+      <div><div class="side-label">Общий прогресс подготовки</div><div class="big-number" id="percent">0<span>%</span></div><div class="progress-track"><div class="progress-fill" id="mainProgress"></div></div><div class="progress-note"><span id="doneLabel">0 из 10 тем</span><span>Цель: 100%</span></div></div>
+      <div class="side-label">✨ Маленький шаг сегодня — большой результат на экзамене.</div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><span class="icon">📚</span><b id="statDone">0</b><small>Тем изучено</small></div>
+    <div class="stat"><span class="icon">⏱️</span><b id="statMinutes">0</b><small>Минут фокуса</small></div>
+    <div class="stat"><span class="icon">🔥</span><b id="statStreak">0</b><small>Дней активности</small></div>
+    <div class="stat"><span class="icon">🏆</span><b id="statLevel">Новичок</b><small>Твой уровень</small></div>
+  </section>
+
+  <main class="layout">
+    <div class="card" id="topics">
+      <div class="card-head"><div><h2>Карта знаний</h2><div class="sub">Отмечай тему после повторения и практики</div></div><span class="tag" id="topicCount">0 / 10</span></div>
+      <div class="topic-list" id="topicList"></div>
+      <form class="task-form" id="addForm"><input class="field" id="newTopic" placeholder="Добавить свою тему..." maxlength="70" /><button class="btn small" type="submit">+ Добавить</button></form>
+    </div>
+    <div class="right-col">
+      <div class="card">
+        <div class="card-head"><div><h2>Фокус-сессия</h2><div class="sub">Метод Pomodoro • 25 минут</div></div><span class="tag easy">Focus mode</span></div>
+        <div class="timer"><div class="side-label">Время до перерыва</div><div class="clock" id="clock">25:00</div><p id="timerText">Один спринт — одна маленькая победа.</p><div class="timer-actions"><button class="btn small" id="timerStart">Старт</button><button class="btn ghost small" id="timerReset">Сброс</button></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h2>План на неделю</h2><div class="sub">Примерный маршрут к экзамену</div></div></div>
+        <div class="schedule">
+          <div class="day"><div class="day-num">ПН</div><div><strong>Информация и кодирование</strong><small>Термины, единицы измерения, системы счисления</small></div></div>
+          <div class="day"><div class="day-num">ВТ</div><div><strong>Алгоритмы и программирование</strong><small>Условия, циклы, блок-схемы</small></div></div>
+          <div class="day"><div class="day-num">СР</div><div><strong>Таблицы и базы данных</strong><small>Формулы, функции, сортировка</small></div></div>
+          <div class="day"><div class="day-num">ЧТ</div><div><strong>Сети и безопасность</strong><small>Интернет, пароли, цифровая гигиена</small></div></div>
+          <div class="day"><div class="day-num">ПТ</div><div><strong>Практика + мини-тест</strong><small>Повтори ошибки и сложные задания</small></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h2>Мои заметки</h2><div class="sub">Формулы, вопросы и темы на повторение</div></div><span class="tag">Личное</span></div>
+        <textarea class="field notes" id="notes" placeholder="Например: повторить абсолютные и относительные ссылки в Excel..."></textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:9px"><button class="btn small" id="saveNotes">Сохранить заметки</button></div>
+      </div>
+      <div class="tip"><b>💡 Совет для высокой оценки</b>Не просто перечитывай конспект: после каждой темы реши 2–3 задания без подсказок и объясни решение своими словами.</div>
+    </div>
+  </main>
+  <div class="footer">ICT • LEVEL UP · Твой прогресс хранится в этом браузере. Подключи Supabase, чтобы синхронизировать данные между устройствами.</div>
+</div>
+<div class="toast" id="toast">Сохранено!</div>
+<div class="modal" id="authModal"><div class="modal-box"><h3>Облачная синхронизация</h3><p>Войди по email — прогресс будет сохраняться в Supabase. Сначала добавь URL и anon key проекта в настройки файла.</p><input class="field" id="email" type="email" placeholder="Твой email"><input class="field" id="password" type="password" placeholder="Пароль (минимум 6 символов)"><div class="modal-actions"><button class="btn" id="signIn">Войти</button><button class="btn ghost" id="signUp">Создать аккаунт</button><button class="btn ghost" id="closeModal">Закрыть</button></div></div></div>
+
+<script>
+  // 1) Создай проект на https://supabase.com
+  // 2) Вставь Project URL и anon/public key ниже.
+  // 3) Создай таблицу (SQL Editor):
+  // create table public.progress (
+  //   user_id uuid primary key references auth.users(id) on delete cascade,
+  //   data jsonb not null default '{}'::jsonb,
+  //   updated_at timestamptz default now()
+  // );
+  // alter table public.progress enable row level security;
+  // create policy "Users manage own progress" on public.progress
+  // for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
+  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+  const cloudReady = SUPABASE_URL.includes(".supabase.co") && !SUPABASE_URL.includes("YOUR_PROJECT") && SUPABASE_ANON_KEY.length > 30;
+  const sb = cloudReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+  const defaults = [
+    ["Информация, данные и кодирование","Информационные процессы, объём информации, кодировки","easy"],
+    ["Системы счисления","Перевод чисел, двоичная арифметика","medium"],
+    ["Компьютерные устройства и ПО","Процессор, память, устройства ввода/вывода","easy"],
+    ["Файлы и операционные системы","Типы файлов, папки, архивирование","easy"],
+    ["Алгоритмы и исполнители","Линейные, ветвления, циклы, блок-схемы","medium"],
+    ["Основы программирования","Переменные, типы данных, условия, циклы","medium"],
+    ["Электронные таблицы","Формулы, функции, ссылки, диаграммы","medium"],
+    ["Базы данных","Таблицы, записи, поля, запросы","easy"],
+    ["Компьютерные сети и интернет","IP, браузеры, протоколы, облачные сервисы","easy"],
+    ["Информационная безопасность","Пароли, фишинг, персональные данные","easy"]
+  ];
+  const key="ict-levelup-v1";
+  let state=loadLocal(), currentUser=null, timerLeft=25*60, timerId=null;
+  function loadLocal(){try{return JSON.parse(localStorage.getItem(key))||{topics:defaults.map((t,i)=>({id:i+1,title:t[0],desc:t[1],level:t[2],done:false})),minutes:0,notes:"",activity:[]}}catch{return {topics:defaults.map((t,i)=>({id:i+1,title:t[0],desc:t[1],level:t[2],done:false})),minutes:0,notes:"",activity:[]}}}
+  function persist(){localStorage.setItem(key,JSON.stringify(state));renderStats();if(currentUser) cloudSave()}
+  function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1900)}
+  function renderTopics(){const list=document.getElementById("topicList");list.innerHTML="";state.topics.forEach(t=>{const el=document.createElement("div");el.className="topic"+(t.done?" done":"");el.innerHTML=`<button class="check" aria-label="Отметить тему">${t.done?"✓":""}</button><div class="topic-info"><div class="topic-title"></div><div class="topic-meta"></div></div><span class="tag ${t.level}">${t.level==="easy"?"База":t.level==="medium"?"Средняя":"Сложная"}</span>`;el.querySelector(".topic-title").textContent=t.title;el.querySelector(".topic-meta").textContent=t.desc||"Дополнительная тема";el.querySelector("button").onclick=()=>{t.done=!t.done;markActivity();persist();renderTopics()};list.appendChild(el)});document.getElementById("topicCount").textContent=`${state.topics.filter(t=>t.done).length} / ${state.topics.length}`}
+  function renderStats(){const done=state.topics.filter(t=>t.done).length,total=state.topics.length,pct=total?Math.round(done/total*100):0;document.getElementById("percent").innerHTML=`${pct}<span>%</span>`;document.getElementById("mainProgress").style.width=pct+"%";document.getElementById("doneLabel").textContent=`${done} из ${total} тем`;document.getElementById("statDone").textContent=done;document.getElementById("statMinutes").textContent=state.minutes||0;const days=new Set(state.activity||[]);document.getElementById("statStreak").textContent=days.size;document.getElementById("statLevel").textContent=pct===100?"Эксперт":pct>=70?"Профи":pct>=35?"Практик":"Новичок";document.getElementById("topicCount").textContent=`${done} / ${total}`}
+  function markActivity(){const d=new Date().toISOString().slice(0,10);state.activity=state.activity||[];if(!state.activity.includes(d))state.activity.push(d)}
+  function render(){renderTopics();renderStats();document.getElementById("notes").value=state.notes||""}
+  document.getElementById("addForm").onsubmit=e=>{e.preventDefault();const input=document.getElementById("newTopic"),title=input.value.trim();if(!title)return;state.topics.push({id:Date.now(),title,desc:"Твоя дополнительная тема",level:"medium",done:false});input.value="";persist();renderTopics();toast("Тема добавлена!")};
+  document.getElementById("saveNotes").onclick=()=>{state.notes=document.getElementById("notes").value;persist();toast("Заметки сохранены")};
+  document.getElementById("resetBtn").onclick=()=>{if(confirm("Сбросить отметки по всем темам и минуты фокуса?")){state.topics.forEach(t=>t.done=false);state.minutes=0;persist();renderTopics();toast("Прогресс сброшен")}};
+  function showClock(){document.getElementById("clock").textContent=String(Math.floor(timerLeft/60)).padStart(2,"0")+":"+String(timerLeft%60).padStart(2,"0")}
+  document.getElementById("timerStart").onclick=()=>{if(timerId){clearInterval(timerId);timerId=null;document.getElementById("timerStart").textContent="Продолжить";return}document.getElementById("timerStart").textContent="Пауза";timerId=setInterval(()=>{timerLeft--;showClock();if(timerLeft<=0){clearInterval(timerId);timerId=null;state.minutes=(state.minutes||0)+25;markActivity();persist();timerLeft=25*60;showClock();document.getElementById("timerStart").textContent="Старт";document.getElementById("timerText").textContent="Отличная работа! Сделай короткий перерыв.";toast("Спринт завершён: +25 минут!")}},1000)};
+  document.getElementById("timerReset").onclick=()=>{clearInterval(timerId);timerId=null;timerLeft=25*60;showClock();document.getElementById("timerStart").textContent="Старт"};
+  const modal=document.getElementById("authModal");document.getElementById("authBtn").onclick=()=>{modal.classList.add("open")};document.getElementById("closeModal").onclick=()=>modal.classList.remove("open");
+  async function auth(mode){if(!sb){toast("Сначала добавь ключи Supabase в index.html");return}const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;if(!email||password.length<6){toast("Проверь email и пароль (от 6 символов)");return}const res=mode==="up"?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});if(res.error){toast(res.error.message);return}if(mode==="up"&&!res.data.session){toast("Проверь почту для подтверждения");return}currentUser=res.data.user;await cloudLoad();modal.classList.remove("open");updateSync();toast("Синхронизация подключена")}
+  document.getElementById("signIn").onclick=()=>auth("in");document.getElementById("signUp").onclick=()=>auth("up");
+  async function cloudSave(){if(!sb||!currentUser)return;const {error}=await sb.from("progress").upsert({user_id:currentUser.id,data:state,updated_at:new Date().toISOString()});if(error)console.error("Supabase save:",error)}
+  async function cloudLoad(){if(!sb||!currentUser)return;const {data,error}=await sb.from("progress").select("data").eq("user_id",currentUser.id).maybeSingle();if(error){console.error(error);toast("Не удалось загрузить облачные данные");return}if(data?.data){state=data.data;localStorage.setItem(key,JSON.stringify(state));render()}else await cloudSave()}
+  function updateSync(){document.getElementById("syncStatus").textContent=currentUser?"● Supabase синхронизирован":cloudReady?"● Supabase готов":"● Локальный режим";document.getElementById("authBtn").textContent=currentUser?"Аккаунт подключён":"Войти / Sync"}
+  async function initAuth(){if(!sb){updateSync();return}const {data}=await sb.auth.getSession();if(data.session){currentUser=data.session.user;await cloudLoad()}updateSync();sb.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateSync()})}
+  render();initAuth();
+</script>
+</body>
+</html>
